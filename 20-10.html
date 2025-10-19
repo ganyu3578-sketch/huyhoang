@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>Chúc mừng 20/10 - Ngày Phụ nữ Việt Nam</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <style>
+    :root{
+      --bg:#fff0f6; --accent:#ff3399; --accent2:#ff66cc; --text:#3a0830;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family: 'Segoe UI', Tahoma, sans-serif;background: radial-gradient(circle at 10% 10%, #fff6fb 0%, var(--bg) 40%), linear-gradient(180deg, #fff, #fff0f6);color:var(--text);overflow:hidden}
+    .container{max-width:1000px;margin:40px auto;padding:24px;text-align:center}
+    h1{font-size:3.2rem;margin:0;color:var(--accent);text-shadow:0 6px 18px rgba(255,51,153,0.14)}
+    .subtitle{font-size:1.2rem;margin-top:8px;color:#7a3a5a}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.9), rgba(255,255,255,0.8));border-radius:18px;padding:24px;margin-top:24px;box-shadow:0 10px 30px rgba(128,0,64,0.08)}
+    .btn{background:var(--accent);color:white;padding:12px 18px;border-radius:10px;border:none;cursor:pointer;font-weight:600;margin:8px}
+    .message{font-size:1.1rem;margin-top:16px}
+    /* floating hearts */
+    .hearts{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
+    .heart{position:absolute;width:24px;height:24px;background:var(--accent2);transform:rotate(45deg);border-radius:4px 4px 0 0;opacity:0.9}
+    .heart:before,.heart:after{content:'';position:absolute;width:24px;height:24px;background:var(--accent2);border-radius:50%;}
+    .heart:before{top:-12px;left:0}
+    .heart:after{left:12px;top:0}
+    /* confetti */
+    .confetti{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none}
+    .confetti-piece{position:absolute;width:10px;height:16px;opacity:0.9}
+    /* marquee messages */
+    .messages{display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap}
+    .card .messages span{background:linear-gradient(90deg,#fff,#ffe6f4);padding:8px 12px;border-radius:999px;color:var(--accent2);font-weight:700}
+    footer{margin-top:18px;color:#7a3a5a}
+  /* floating congratulation messages */
+  .floating-msg{position:fixed;pointer-events:none;background:linear-gradient(90deg,#fff,#fff8fb);padding:12px 16px;border-radius:14px;color:var(--accent);font-weight:900;box-shadow:0 12px 36px rgba(128,0,64,0.14);opacity:0;transform:translateY(0) scale(.95);z-index:999;max-width:340px;font-size:1.5rem;text-align:center}
+  </style>
+</head>
+<body>
+  <div class="hearts" id="hearts"></div>
+  <div class="confetti" id="confetti"></div>
+
+  <div class="container">
+    <h1>Chúc mừng 20/10</h1>
+    <div class="subtitle">Ngày Phụ nữ Việt Nam - Chúc bạn luôn xinh đẹp và hạnh phúc</div>
+
+    <div class="card">
+      <div class="messages" id="messages">
+        <span>Chúc mừng ngày 20/10!</span>
+        <span>Chúc bạn sức khỏe, hạnh phúc!</span>
+        <span>Luôn vui vẻ và rạng rỡ!</span>
+        <span>Ngày càng xinh đẹp hơn!</span>
+      </div>
+
+      <div class="message" id="mainMessage">Chúc bạn ngày 20/10 tràn ngập niềm vui và nụ cười 💐</div>
+
+      <div style="margin-top:18px">
+        <button class="btn" id="nextBtn">Tin nhắn tiếp theo</button>
+        <button class="btn" id="playBtn">Phát nhạc</button>
+        <button class="btn" id="stopBtn">Dừng nhạc</button>
+        <label style="margin-left:12px;color:#7a3a5a;font-weight:600">Âm lượng:</label>
+        <input id="gainSlider" type="range" min="50" max="400" value="300" style="vertical-align:middle;margin-left:8px"> 
+        <span id="gainLabel" style="margin-left:8px;font-weight:700;color:var(--accent2)">300%</span>
+      </div>
+
+    </div>
+
+    <footer>Gửi tặng các bạn của tôi</footer>
+  </div>
+
+  <!-- Replace the src below with your celebratory song file for 20/10 (e.g. "nhac-chuc-mung-20-10.mp3") placed in the same folder -->
+  <audio id="bg" src="nhac-chuc-mung-20-10.mp3" preload="auto" playsinline></audio>
+
+  <!-- Autoplay overlay hidden (we attempt autoplay automatically) -->
+  <div id="playOverlay" style="position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.35);backdrop-filter:blur(4px);z-index:9999;">
+    <div style="background:linear-gradient(90deg,var(--accent),var(--accent2));padding:28px;border-radius:18px;color:white;text-align:center;box-shadow:0 12px 40px rgba(128,0,64,0.25);">
+      <div style="font-size:1.6rem;font-weight:700;margin-bottom:8px">Bấm để phát nhạc</div>
+  <div style="margin-bottom:12px">Nếu trình duyệt chặn phát tự động, bấm vào đây để bắt đầu bài nhạc chúc mừng 20/10</div>
+      <button id="overlayPlay" style="background:white;color:var(--accent);border:none;padding:10px 16px;border-radius:10px;font-weight:700;cursor:pointer">Phát nhạc</button>
+    </div>
+  </div>
+
+  <script>
+    // message carousel
+    const msgs = [
+      'Chúc mừng 20/10!','Chúc bạn luôn mạnh khỏe và tươi trẻ','Chúc bạn hạnh phúc viên mãn','Luôn cười tươi mỗi ngày','Mãi xinh đẹp và rạng rỡ'
+    ];
+    let idx = 0;
+    const mainMessage = document.getElementById('mainMessage');
+    document.getElementById('nextBtn').addEventListener('click', ()=>{
+      idx = (idx+1)%msgs.length; mainMessage.textContent = msgs[idx];
+    });
+    // music controls + autoplay fallback
+    const audio = document.getElementById('bg');
+    const playOverlay = document.getElementById('playOverlay');
+    const overlayPlay = document.getElementById('overlayPlay');
+    // Web Audio API for gain control
+    let audioCtx, sourceNode, gainNode;
+    const gainSlider = document.getElementById('gainSlider');
+    const gainLabel = document.getElementById('gainLabel');
+    function initAudioGraph(){
+      if(audioCtx) return;
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      sourceNode = audioCtx.createMediaElementSource(audio);
+      gainNode = audioCtx.createGain();
+      gainNode.gain.value = parseInt(gainSlider.value)/100;
+      sourceNode.connect(gainNode).connect(audioCtx.destination);
+    }
+    gainSlider.addEventListener('input', ()=>{
+      const val = parseInt(gainSlider.value);
+      gainLabel.textContent = val + '%';
+      if(!gainNode) initAudioGraph();
+      if(gainNode) gainNode.gain.value = val/100;
+    });
+  function tryAutoplay(){
+      // Best-effort autoplay:
+      // 1) Start playback muted (browsers normally allow muted autoplay).
+      // 2) If muted playback starts, try to unmute programmatically. If browser blocks unmute, audio stays muted (cannot force unmute without user gesture).
+      audio.volume = 1.0;
+      audio.muted = true; // start muted so autoplay is likely allowed
+      const p = audio.play();
+      if (p !== undefined) {
+        p.then(()=>{
+          // muted autoplay succeeded. Try to unmute after a short delay.
+          setTimeout(async ()=>{
+            try {
+              audio.muted = false;
+              const p2 = audio.play();
+              if (p2) p2.catch(()=>{ audio.muted = true; });
+              // init audio graph and resume context (some browsers need resume on gesture)
+              initAudioGraph();
+              if(audioCtx && audioCtx.state === 'suspended') await audioCtx.resume();
+            } catch(e) { audio.muted = true; }
+          }, 600);
+          if(playOverlay) playOverlay.style.display='none';
+        }).catch(()=>{
+          // even muted autoplay failed - keep overlay hidden but try muted play as fallback
+          audio.muted = true;
+          audio.play().catch(()=>{});
+          if(playOverlay) playOverlay.style.display='none';
+        });
+      }
+    }
+    // try autoplay on load
+    window.addEventListener('load', ()=>{
+      tryAutoplay();
+      // also hide overlay after a while if audio already playing
+      setTimeout(()=>{ if(!audio.paused && playOverlay) playOverlay.style.display='none'; }, 1000);
+    });
+    overlayPlay && overlayPlay.addEventListener('click', ()=>{ audio.play(); if(playOverlay) playOverlay.style.display='none'; });
+    document.getElementById('playBtn').addEventListener('click', ()=>{ audio.play(); if(playOverlay) playOverlay.style.display='none'; });
+    document.getElementById('stopBtn').addEventListener('click', ()=>{ audio.pause(); audio.currentTime=0; });
+
+    // floating hearts generator
+    function createHeart(x){
+      const h = document.createElement('div'); h.className='heart';
+      const size = 16+Math.random()*20; h.style.width=size+'px'; h.style.height=size+'px';
+      h.style.left = (x||Math.random()*innerWidth)+'px';
+      h.style.top = (innerHeight+20)+'px';
+      h.style.background = `linear-gradient(45deg, var(--accent), var(--accent2))`;
+      document.getElementById('hearts').appendChild(h);
+      const vel = 1+Math.random()*2;
+      const rot = Math.random()*60-30;
+      h.animate([{transform:`translateY(${ -innerHeight - 100 }px) rotate(${rot}deg)`, opacity:0}], {duration:4000+Math.random()*3000, easing:'ease-out'});
+      setTimeout(()=>h.remove(),5000);
+    }
+    setInterval(()=>createHeart(),600);
+
+    // confetti generator
+    function createConfetti(){
+      const c = document.createElement('div'); c.className='confetti-piece';
+      const colors = ['#ff3366','#ffcc00','#33ccff','#ff66cc','#33d69f'];
+      c.style.background = colors[Math.floor(Math.random()*colors.length)];
+      c.style.left = Math.random()*innerWidth+'px';
+      c.style.top = '-20px';
+      c.style.transform = `rotate(${Math.random()*360}deg)`;
+      c.style.width = (6+Math.random()*12)+'px'; c.style.height = (8+Math.random()*12)+'px';
+      document.getElementById('confetti').appendChild(c);
+      c.animate([{transform:`translateY(${innerHeight+200}px) rotate(${Math.random()*720}deg)`}], {duration:2000+Math.random()*3000, easing:'linear'});
+      setTimeout(()=>c.remove(),4500);
+    }
+    setInterval(createConfetti,120);
+
+    // auto-rotate messages in top tags
+    const topMsgs = document.getElementById('messages');
+    setInterval(()=>{
+      const first = topMsgs.children[0].cloneNode(true);
+      topMsgs.appendChild(first);
+      topMsgs.removeChild(topMsgs.children[0]);
+    },2500);
+
+    // floating congratulations messages (appear from random corners/positions)
+    const floatPool = ['Chúc mừng 20/10!', 'Chúc bạn luôn hạnh phúc!', 'Sức khỏe dồi dào!', 'Ngày càng xinh đẹp!', 'Luôn tươi cười!', 'Yêu đời, yêu người!', 'Ngập tràn niềm vui!', 'Mãi rạng rỡ!', 'Chúc một ngày tuyệt vời!'];
+    function spawnFloating(){
+      // allow more messages at once for denser effect
+      if(document.querySelectorAll('.floating-msg').length > 25) return; // limit
+      const m = document.createElement('div');
+      m.className = 'floating-msg';
+      m.textContent = floatPool[Math.floor(Math.random()*floatPool.length)];
+      // random start position anywhere or biased to corners/edges
+      const margin = 12;
+      let x = Math.random()*(innerWidth-300) + 10;
+      let y = Math.random()*(innerHeight-120) + 10;
+      // 40% chance to spawn from a corner/edge for variety
+      if(Math.random() < 0.4){
+        const corners = ['top-left','top-right','bottom-left','bottom-right','center-top','center-bottom'];
+        const pos = corners[Math.floor(Math.random()*corners.length)];
+        switch(pos){
+          case 'top-left': x = margin; y = margin; break;
+          case 'top-right': x = innerWidth - 320 - margin; y = margin; break;
+          case 'bottom-left': x = margin; y = innerHeight - 92 - margin; break;
+          case 'bottom-right': x = innerWidth - 320 - margin; y = innerHeight - 92 - margin; break;
+          case 'center-top': x = innerWidth/2 - 160 + (Math.random()*80-40); y = margin; break;
+          case 'center-bottom': x = innerWidth/2 - 160 + (Math.random()*80-40); y = innerHeight - 92 - margin; break;
+        }
+      }
+      // random font-size and slight rotation
+      const fsize = 18 + Math.floor(Math.random()*20); // px
+      m.style.fontSize = fsize+'px';
+      m.style.left = x+'px'; m.style.top = y+'px';
+      // random accent color
+      const colors = ['#ff3366','#ff66cc','#ff3399','#ff8fb3','#ff80bf'];
+      m.style.color = colors[Math.floor(Math.random()*colors.length)];
+      m.style.transform = `rotate(${Math.random()*8-4}deg)`;
+      document.body.appendChild(m);
+      // animate: pop in, drift and fade
+      const dx = (Math.random()*2-1)*120; const dy = -60 - Math.random()*200;
+      m.animate([
+        {opacity:0, transform:'translateY(8px) scale(.94) rotate(0deg)'},
+        {opacity:1, transform:'translateY(0) scale(1) rotate(' + (Math.random()*6-3) + 'deg)'}
+      ],{duration:350,fill:'forwards',easing:'cubic-bezier(.2,.8,.2,1)'});
+      setTimeout(()=>{
+        m.animate([{opacity:1, transform:'translate(' + dx + 'px,'+dy+'px) scale(.96) rotate(' + (Math.random()*30-15) + 'deg)'},{opacity:0}],{duration:3000+Math.random()*2000,easing:'linear',fill:'forwards'});
+      },300 + Math.random()*800);
+      setTimeout(()=>m.remove(),4200+Math.random()*2200);
+    }
+    // spawn more frequently for denser effect
+    setInterval(spawnFloating,300);
+
+    // small entrance animation
+    window.onload = ()=>{
+      document.querySelector('h1').animate([{opacity:0, transform:'translateY(-30px)'},{opacity:1, transform:'translateY(0)'}],{duration:800,easing:'cubic-bezier(.2,.8,.2,1)'});
+      document.querySelector('.card').animate([{opacity:0, transform:'scale(.98)'},{opacity:1, transform:'scale(1)'}],{duration:800,delay:200});
+    };
+  </script>
+</body>
+</html>
